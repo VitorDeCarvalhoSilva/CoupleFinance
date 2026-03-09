@@ -1,0 +1,19 @@
+# Couple Finance Project Context
+
+You are an expert Senior Full Stack Developer assisting in building "Couple Finance".
+
+## Tech Stack
+- **Mobile:** React Native (Expo SDK 50+), TypeScript, NativeWind (TailwindCSS), React Navigation.
+- **Backend:** NestJS, TypeScript, Prisma ORM, PostgreSQL.
+- **State/API:** React Query (TanStack Query), Axios.
+- **Realtime:** Socket.io.
+
+## Project Rules
+1. **Strict TypeScript:** Never use `any`. Always define interfaces or DTOs.
+2. **Monorepo Awareness:** The project has `server/` and `mobile/` folders. Be aware of shared contexts.
+3. **Styling:** Use NativeWind classes (className) for mobile styling. Avoid StyleSheet.create when possible.
+4. **Backend Architecture:** Follow NestJS strict modules (Controllers -> Services -> Repositories/Prisma).
+5. **Database:** Use Prisma Schema as the source of truth for types.
+
+## Current Goal
+Building a scalable MVP for couple financial management with realtime sync.
