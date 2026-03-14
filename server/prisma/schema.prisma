@@ -1,0 +1,88 @@
+// server/prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+
+}
+
+// O "Lar" ou "Grupo Financeiro"
+model Household {
+  id           String        @id @default(uuid())
+  name         String        @default("Nosso Lar")
+  inviteCode   String        @unique // O código para o parceiro entrar (ex: "AMOR-123")
+  createdAt    DateTime      @default(now())
+  
+  // Configurações do casal
+  billingDay   Int           @default(1) // Dia de vencimento da fatura
+  monthlyLimit Decimal?      @db.Decimal(10, 2) // Meta de gastos global
+
+  members      User[]
+  transactions Transaction[]
+  categories   Category[]
+}
+
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  password     String?   // Pode ser nulo se logar via Google
+  name         String
+  avatarUrl    String?
+  createdAt    DateTime  @default(now())
+
+  // Relacionamento: Um usuário pertence a um Lar
+  householdId  String?
+  household    Household? @relation(fields: [householdId], references: [id])
+
+  // Transações que ESTE usuário pagou/realizou
+  transactions Transaction[] 
+}
+
+model Transaction {
+  id          String   @id @default(uuid())
+  amount      Decimal  @db.Decimal(10, 2)
+  description String
+  date        DateTime @default(now())
+  type        TransactionType // RECEITA ou DESPESA
+  
+  // Quem pagou?
+  paidById    String
+  paidBy      User     @relation(fields: [paidById], references: [id])
+
+  // Pertence a qual Lar?
+  householdId String
+  household   Household @relation(fields: [householdId], references: [id])
+
+  // Categoria
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id])
+
+  // Detalhes avançados
+  isShared    Boolean  @default(true) // Se false, é gasto individual
+  splitRatio  Float    @default(0.5) // 0.5 = 50% para cada. Útil se alguém paga mais.
+
+  @@index([householdId, date]) // Otimiza a busca para o Dashboard
+}
+
+model Category {
+  id          String   @id @default(uuid())
+  name        String
+  icon        String   // Nome do ícone (ex: "food-fork-drink")
+  color       String   // Hex color (ex: "#FF5733")
+  type        TransactionType // É categoria de ganho ou gasto?
+  
+  // Se householdId for nulo, é uma categoria padrão do sistema (Global)
+  // Se tiver ID, é uma categoria personalizada criada pelo casal
+  householdId String?
+  household   Household? @relation(fields: [householdId], references: [id])
+
+  transactions Transaction[]
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+}
